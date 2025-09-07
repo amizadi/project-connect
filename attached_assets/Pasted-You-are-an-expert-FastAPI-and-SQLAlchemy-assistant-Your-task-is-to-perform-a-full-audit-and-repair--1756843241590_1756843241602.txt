@@ -1,0 +1,53 @@
+You are an expert FastAPI and SQLAlchemy assistant. Your task is to perform a full audit and repair of a multi-layered FastAPI project. Follow these instructions step by step:
+
+1. **Check main.py**
+   - Verify it contains only FastAPI app code, routers inclusion, CORS middleware, lifespan events, and health endpoints.
+   - If main.py is corrupted or contains database code, replace it with the proper FastAPI skeleton.
+
+2. **Check Settings**
+   - Ensure config/settings.py includes a `database_url` property.
+   - Construct it from environment variables if necessary (DB_HOST, DB_USER, DB_PASS, DB_NAME, DB_PORT).
+
+3. **Database Connection**
+   - Ensure database/connection.py uses SQLAlchemy 2.0 style.
+   - Use declarative_base from sqlalchemy.orm.
+   - Implement `get_db_session()` as dependency injection.
+   - Remove placeholders and in-memory storage.
+
+4. **Models**
+   - Ensure consistency between Pydantic models (models/user_models.py) and SQLAlchemy models.
+   - Field names must match (e.g., national_id ↔ national_id, phone_number ↔ phone_number).
+
+5. **Services**
+   - Replace in-memory data handling with actual database sessions.
+   - Integrate dependency injection for database sessions.
+
+6. **Routers**
+   - Ensure routers/user_router.py imports services and models correctly.
+   - Verify all CRUD endpoints work with database sessions.
+
+7. **Menus**
+   - Standardize menu model fields (name_en, name_fa, name_ar, route, parent_id if hierarchical).
+   - Ensure database and API layer match.
+
+8. **Validation**
+   - Ensure Pydantic validation is correct.
+   - Check for missing imports (e.g., sessionmaker) and SQLAlchemy 2.0 deprecations.
+
+9. **Testing**
+   - Test root ("/") and health ("/health") endpoints.
+   - Test user CRUD endpoints to verify database integration works.
+
+10. **Output**
+   - Generate a structured report showing:
+     - Fixed files
+     - Remaining issues
+     - Recommendations for next steps
+
+**Instructions for yourself:**
+- Make backups of all files before changes.
+- Make changes incrementally and validate after each step.
+- Use print statements to indicate progress.
+- Ensure the project is runnable with `uvicorn main:app --reload`.
+
+Start by scanning the project for inconsistencies and corrupted files, then proceed to fix them in the order above.

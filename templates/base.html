@@ -1,0 +1,56 @@
+<!-- templates/base.html -->
+<!DOCTYPE html>
+<html lang="fa">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>داشبورد</title>
+    <link rel="stylesheet" href="/static/css/style.css">
+</head>
+<body>
+    <!-- هدر بالا -->
+    <header>
+        <div class="header-left">
+            <h1>داشبورد اپلیکیشن‌ها</h1>
+        </div>
+        <div class="header-center">
+            <ul class="app-menu">
+                <li data-app="accounting">حسابداری</li>
+                <li data-app="treasury">خزانه داری</li>
+                <li data-app="warehouse">انبار</li>
+                <li data-app="purchase">خرید</li>
+                <li data-app="sales">فروش</li>
+                <li data-app="hr">حقوق</li>
+                <li data-app="users">کاربران</li>
+            </ul>
+        </div>
+        <div class="header-right">
+            <button id="user-menu-btn">کاربر ⚙️</button>
+            <div id="user-menu" class="hidden">
+                <ul>
+                    <li>تکمیل اطلاعات</li>
+                    <li>تغییر رمز</li>
+                    <li>ساعت ورود</li>
+                </ul>
+            </div>
+        </div>
+    </header>
+
+    <div class="dashboard-container">
+        <!-- منوی سمت راست -->
+        <aside id="sidebar">
+            <ul id="submenu">
+                <li>لطفاً اپلیکیشن انتخاب کنید</li>
+            </ul>
+        </aside>
+
+        <!-- محتوای اصلی -->
+        <main id="main-content">
+            <h2>صفحه اصلی</h2>
+            <p>فرم‌ها و محتوا اینجا نمایش داده می‌شود.</p>
+        </main>
+    </div>
+
+    <script src="/static/js/dashboard.js"></script>
+</body>
+</html>
