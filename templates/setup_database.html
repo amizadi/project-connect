@@ -1,0 +1,24 @@
+{% extends "base.html" %}
+{% block content %}
+<div class="form-container">
+  <h2>⚙️ تنظیمات دیتابیس</h2>
+  <form method="post" action="/setup-database">
+    <label>Host</label>
+    <input type="text" name="db_host" placeholder="مثلا: localhost" required>
+
+    <label>Port</label>
+    <input type="number" name="db_port" value="5432" required>
+
+    <label>User</label>
+    <input type="text" name="db_user" required>
+
+    <label>Password</label>
+    <input type="password" name="db_password" required>
+
+    <label>Database Name</label>
+    <input type="text" name="db_name" required>
+
+    <button type="submit">💾 ذخیره و ادامه</button>
+  </form>
+</div>
+{% endblock %}
