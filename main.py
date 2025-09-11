@@ -3,15 +3,14 @@ FastAPI Application Entry Point with Logging and Templates.
 """
 
 from routers import setup_router
-from database.connection import init_database
+from database.connection import init_database, engine
 from contextlib import asynccontextmanager
 from fastapi import FastAPI, Request
 from fastapi.middleware.cors import CORSMiddleware
-from fastapi.responses import HTMLResponse
+from fastapi.responses import HTMLResponse, RedirectResponse
 from fastapi.templating import Jinja2Templates
 from config.settings import settings
 from routers.user_router import router as user_router
-from database.connection import init_db, engine
 from logging_config import setup_logging
 import logging
 
@@ -19,7 +18,7 @@ import logging
 setup_logging()
 logger = logging.getLogger(__name__)
 
-# Templates directory (📌 اضافه شد)
+# Templates directory
 templates = Jinja2Templates(directory="templates")
 
 
@@ -31,18 +30,20 @@ async def lifespan(app: FastAPI):
     # Startup logic
     logger.info(f"🚀 Starting {settings.app_name} v{settings.app_version}")
 
-    # Initialize database connection and create tables
+    # Try to init database
     try:
-        init_db()
-        logger.info("✅ Database connection established and tables created!")
+        if not init_database():
+            logger.warning("⚠️ Database not configured. Please visit /setup-database")
+        else:
+            logger.info("✅ Database connection established and tables created!")
     except Exception as e:
         logger.error(f"⚠️ Database initialization failed: {e}", exc_info=True)
-        logger.warning(
-            "📝 Application will continue with limited functionality")
+        logger.warning("📝 Application will continue with limited functionality")
 
     logger.info("📋 Available endpoints:")
-    logger.info("   • GET  /              - Root health check")
+    logger.info("   • GET  /              - Root redirect to login/setup")
     logger.info("   • GET  /health        - Detailed health check")
+    logger.info("   • GET  /dashboard     - Main dashboard")
     logger.info("   • GET  /docs          - Swagger UI documentation")
     logger.info("   • GET  /redoc         - ReDoc documentation")
     logger.info("   • User API endpoints at /api/v1/users/")
@@ -53,18 +54,17 @@ async def lifespan(app: FastAPI):
     logger.info("🛑 Shutting down application...")
 
 
-# Create FastAPI instance with metadata and lifespan
+# Create FastAPI instance
 app = FastAPI(
     title=settings.app_name,
     version=settings.app_version,
-    description=
-    "A clean, multi-layered FastAPI application with PostgreSQL integration",
+    description="A clean, multi-layered FastAPI application with PostgreSQL integration",
     docs_url="/docs",
     redoc_url="/redoc",
     lifespan=lifespan,
 )
 
-# Add CORS middleware
+# CORS
 app.add_middleware(
     CORSMiddleware,
     allow_origins=["*"],
@@ -73,19 +73,19 @@ app.add_middleware(
     allow_headers=["*"],
 )
 
-# Include routers
+# Routers
 app.include_router(user_router, prefix="/api/v1")
+app.include_router(setup_router.router)   # 📌 اضافه شد
 
 
 # Health check endpoints
-@app.get("/", tags=["health"])
+@app.get("/", tags=["root"])
 async def root():
     logger.info("Root endpoint called")
-    return {
-        "message": "Multi-Layer FastAPI Application is running!",
-        "version": settings.app_version,
-        "status": "healthy"
-    }
+    if not engine:
+        # اگر دیتابیس کانفیگ نشده بود کاربر رو به صفحه setup بفرست
+        return RedirectResponse(url="/setup-database")
+    return RedirectResponse(url="/login")
 
 
 @app.get("/health", tags=["health"])
@@ -101,11 +101,11 @@ async def health_check():
         "status": "healthy",
         "app_name": settings.app_name,
         "version": settings.app_version,
-        "database_status": db_status
+        "database_status": db_status,
     }
 
 
-# 📌 Dashboard route (نمونه برای نمایش template)
+# Dashboard route
 @app.get("/dashboard", response_class=HTMLResponse, tags=["dashboard"])
 async def dashboard(request: Request):
     return templates.TemplateResponse("dashboard.html", {
@@ -116,8 +116,10 @@ async def dashboard(request: Request):
 
 if __name__ == "__main__":
     import uvicorn
-    uvicorn.run("main:app",
-                host=settings.host,
-                port=settings.port,
-                reload=settings.debug,
-                log_level="info")
+    uvicorn.run(
+        "main:app",
+        host=settings.host,
+        port=settings.port,
+        reload=settings.debug,
+        log_level="info",
+    )
