@@ -1,24 +1,26 @@
 {% extends "base.html" %}
 {% block content %}
-<div class="form-container">
-  <h2>⚙️ تنظیمات دیتابیس</h2>
-  <form method="post" action="/setup-database">
-    <label>Host</label>
-    <input type="text" name="db_host" placeholder="مثلا: localhost" required>
+<div class="setup-container">
+  <h2>⚙️ تنظیمات اتصال به دیتابیس</h2>
+  <p>لطفاً اطلاعات دیتابیس PostgreSQL خود را وارد کنید:</p>
 
-    <label>Port</label>
-    <input type="number" name="db_port" value="5432" required>
+  <form method="post" action="/setup-database" class="setup-form">
+    <label>🔗 Host:</label>
+    <input type="text" name="db_host" placeholder="localhost" required>
 
-    <label>User</label>
-    <input type="text" name="db_user" required>
+    <label>📌 Port:</label>
+    <input type="number" name="db_port" placeholder="5432" value="5432" required>
 
-    <label>Password</label>
-    <input type="password" name="db_password" required>
+    <label>👤 Username:</label>
+    <input type="text" name="db_user" placeholder="postgres" required>
 
-    <label>Database Name</label>
-    <input type="text" name="db_name" required>
+    <label>🔑 Password:</label>
+    <input type="password" name="db_password" placeholder="••••••••" required>
 
-    <button type="submit">💾 ذخیره و ادامه</button>
+    <label>🗄 Database Name:</label>
+    <input type="text" name="db_name" placeholder="mydb" required>
+
+    <button type="submit">💾 ذخیره و تست اتصال</button>
   </form>
 </div>
 {% endblock %}
