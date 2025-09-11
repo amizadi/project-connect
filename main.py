@@ -2,6 +2,8 @@
 FastAPI Application Entry Point with Logging and Templates.
 """
 
+from routers import setup_router
+from database.connection import init_database
 from contextlib import asynccontextmanager
 from fastapi import FastAPI, Request
 from fastapi.middleware.cors import CORSMiddleware
